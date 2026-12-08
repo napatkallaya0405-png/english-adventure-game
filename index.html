@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Adventure - เกมผจญภัยภาษาอังกฤษ</title>
+<style>
+  :root { --ink:#26324b; --muted:#66738d; --purple:#7357d8; --pink:#ff8fb3; --yellow:#ffd66b; --mint:#8fe0c2; --paper:#fffdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family: "Trebuchet MS", system-ui, sans-serif; color:var(--ink);
+    background: radial-gradient(circle at 10% 10%,#fff1c8 0 8%,transparent 9%), radial-gradient(circle at 90% 20%,#e5dcff 0 9%,transparent 10%), linear-gradient(135deg,#e9f7ff,#fff0f5); padding:22px 14px; }
+  .app { width:min(760px,100%); margin:auto; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+  .brand { font-weight:900; letter-spacing:.3px; font-size:clamp(18px,4vw,24px); }
+  .score-pill { background:#fff; border:2px solid #eee7ff; border-radius:999px; padding:9px 15px; font-weight:800; box-shadow:0 4px 0 #ded5ff; white-space:nowrap; }
+  .panel { background:rgba(255,255,255,.94); border:3px solid #fff; border-radius:28px; padding:clamp(20px,5vw,36px); box-shadow:0 14px 35px rgba(66,75,120,.13); }
+  .hero { text-align:center; }
+  .mascot { font-size:76px; line-height:1.2; margin:5px 0 12px; }
+  h1 { font-size:clamp(27px,6vw,42px); margin:8px 0; color:#6248c5; }
+  h2 { margin:4px 0 12px; font-size:clamp(22px,5vw,30px); }
+  p { color:var(--muted); line-height:1.6; }
+  .btn { border:0; border-radius:16px; padding:13px 22px; background:var(--purple); color:white; font-size:17px; font-weight:800; cursor:pointer; box-shadow:0 5px 0 #5038a9; transition:transform .12s,filter .12s; }
+  .btn:hover { filter:brightness(1.07); transform:translateY(-1px); }
+  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #5038a9; }
+  .btn.secondary { background:#fff; color:#6248c5; border:2px solid #e5ddff; box-shadow:0 4px 0 #e5ddff; }
+  .level-row { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:22px 0; }
+  .level { background:#f4f0ff; border-radius:16px; padding:12px 5px; font-weight:800; color:#6248c5; }
+  .level small { display:block; color:#7b83a0; font-weight:600; margin-top:4px; }
+  .level.active { background:#e5dcff; outline:2px solid #9b86f0; }
+  .level.done { background:#e4f9ef; color:#27845f; }
+  .progress-wrap { background:#eeeaf8; height:12px; border-radius:99px; overflow:hidden; margin:16px 0 22px; }
+  .progress { height:100%; width:0; background:linear-gradient(90deg,#8d72ef,#ff91b7); transition:width .25s; }
+  .meta { display:flex; justify-content:space-between; color:#7b83a0; font-size:14px; font-weight:700; }
+  .question-card { text-align:center; padding:20px 12px 8px; }
+  .emoji { font-size:64px; margin:8px 0; }
+  .question { font-size:clamp(24px,5vw,34px); font-weight:900; margin:10px 0 6px; color:#34405c; }
+  .hint { margin:0 0 20px; }
+  .answers { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .answer { background:#fff; border:2px solid #e8e7f1; border-radius:17px; padding:16px 10px; font-size:18px; font-weight:800; color:#35415e; cursor:pointer; box-shadow:0 4px 0 #e8e7f1; }
+  .answer:hover:not(:disabled) { border-color:#a493ed; background:#faf8ff; }
+  .answer:disabled { cursor:default; opacity:1; }
+  .answer.correct { background:#e2f9ed; border-color:#68c99c; color:#21794f; box-shadow:0 4px 0 #b7ebd0; }
+  .answer.wrong { background:#fff0f1; border-color:#f19aa5; color:#a83c50; box-shadow:0 4px 0 #ffd0d5; }
+  .feedback { min-height:34px; margin:18px 0 8px; font-weight:800; font-size:17px; }
+  .feedback.good { color:#21875a; } .feedback.bad { color:#c24b5c; }
+  .actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:16px; }
+  .hidden { display:none !important; }
+  .result { text-align:center; }
+  .big-score { font-size:clamp(42px,10vw,64px); font-weight:1000; color:#6248c5; margin:10px 0; }
+  .stars { font-size:34px; letter-spacing:5px; }
+  .note { font-size:13px; margin-top:20px; text-align:center; color:#8790a6; }
+  @media(max-width:480px) { .answers { grid-template-columns:1fr; } .level-row { gap:6px; } .level { font-size:14px; } .panel { border-radius:22px; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <div class="brand">🚀 English Adventure</div>
+    <div class="score-pill">⭐ คะแนน: <span id="totalScore">0</span></div>
+  </div>
+
+  <section id="startScreen" class="panel hero">
+    <div class="mascot">🦊📚</div>
+    <h1>English Adventure</h1>
+    <h2>ผจญภัยไปกับภาษาอังกฤษ!</h2>
+    <p>มาช่วยเจ้าจิ้งจอกตอบคำถามภาษาอังกฤษกันเถอะ<br>เลือกคำตอบที่ถูกต้องเพื่อสะสมคะแนนให้ได้มากที่สุด</p>
+    <div class="level-row">
+      <div class="level">🌱 ด่าน 1<small>คำศัพท์พื้นฐาน</small></div>
+      <div class="level">🌼 ด่าน 2<small>สีและตัวเลข</small></div>
+      <div class="level">🏆 ด่าน 3<small>ประโยคง่าย ๆ</small></div>
+    </div>
+    <p>ทั้งหมด 3 ด่าน · ด่านละ 5 ข้อ · ตอบถูกข้อละ 10 คะแนน</p>
+    <button class="btn" id="startBtn">เริ่มเล่นเกม ▶</button>
+  </section>
+
+  <section id="gameScreen" class="panel hidden">
+    <div class="meta"><span id="levelName">ด่าน 1</span><span id="questionCount">ข้อ 1 / 5</span></div>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="question-card">
+      <div class="emoji" id="emoji">🍎</div>
+      <div class="question" id="question">What is this?</div>
+      <p class="hint" id="hint">เลือกคำตอบที่ถูกต้อง</p>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="actions"><button class="btn hidden" id="nextBtn">ข้อต่อไป ➜</button></div>
+    </div>
+  </section>
+
+  <section id="levelScreen" class="panel result hidden">
+    <div class="mascot" id="levelMascot">🎉</div>
+    <h2 id="levelTitle">ผ่านด่านแล้ว!</h2>
+    <p id="levelMessage">เก่งมากเลย</p>
+    <div class="big-score">+<span id="levelScore">0</span></div>
+    <p>คะแนนที่ได้ในด่านนี้</p>
+    <button class="btn" id="continueBtn">ไปด่านถัดไป ➜</button>
+  </section>
+
+  <section id="endScreen" class="panel result hidden">
+    <div class="mascot">🏆🦊</div>
+    <h1>ภารกิจสำเร็จ!</h1>
+    <p>สุดยอดนักผจญภัยภาษาอังกฤษ!</p>
+    <div class="stars" id="stars">⭐⭐⭐</div>
+    <div class="big-score"><span id="finalScore">0</span><small style="font-size:20px;color:#7b83a0"> / 150 คะแนน</small></div>
+    <p id="finalMessage">เก่งมาก!</p>
+    <button class="btn" id="restartBtn">เล่นอีกครั้ง ↻</button>
+  </section>
+  <div class="note">English Adventure · เกมฝึกคำศัพท์และประโยคภาษาอังกฤษสำหรับเด็ก</div>
+</main>
+<script>
+const levels = [
+ {name:"ด่าน 1: คำศัพท์พื้นฐาน", questions:[
+  {e:"🍎",q:"What is this?",h:"นี่คืออะไร?",a:["Apple","Book","Cat","Dog"],c:"Apple",why:"Apple แปลว่า แอปเปิล"},
+  {e:"🐱",q:"What animal is this?",h:"สัตว์ตัวนี้คืออะไร?",a:["Bird","Cat","Fish","Duck"],c:"Cat",why:"Cat แปลว่า แมว"},
+  {e:"📚",q:"What is this?",h:"สิ่งนี้คืออะไร?",a:["Pencil","Bag","Book","Ruler"],c:"Book",why:"Book แปลว่า หนังสือ"},
+  {e:"🐶",q:"What animal is this?",h:"สัตว์ตัวนี้คืออะไร?",a:["Dog","Cow","Pig","Lion"],c:"Dog",why:"Dog แปลว่า สุนัข"},
+  {e:"🍌",q:"What fruit is this?",h:"ผลไม้นี้คืออะไร?",a:["Orange","Grape","Mango","Banana"],c:"Banana",why:"Banana แปลว่า กล้วย"}
+ ]},
+ {name:"ด่าน 2: สีและตัวเลข", questions:[
+  {e:"❤️",q:"What color is it?",h:"หัวใจนี้มีสีอะไร?",a:["Blue","Red","Green","Yellow"],c:"Red",why:"Red แปลว่า สีแดง"},
+  {e:"🌞",q:"What color is the sun?",h:"ดวงอาทิตย์มีสีอะไร?",a:["Black","Pink","Yellow","Purple"],c:"Yellow",why:"Yellow แปลว่า สีเหลือง"},
+  {e:"✌️",q:"What number is this?",h:"สัญลักษณ์นี้แทนเลขอะไร?",a:["One","Two","Three","Four"],c:"Two",why:"Two แปลว่า สอง"},
+  {e:"🖐️",q:"How many fingers?",h:"มีนิ้วกี่นิ้ว?",a:["Three","Four","Five","Six"],c:"Five",why:"Five แปลว่า ห้า"},
+  {e:"🌳",q:"What color is the tree?",h:"ต้นไม้โดยทั่วไปมีสีอะไร?",a:["Green","White","Red","Blue"],c:"Green",why:"Green แปลว่า สีเขียว"}
+ ]},
+ {name:"ด่าน 3: ประโยคง่าย ๆ", questions:[
+  {e:"👋",q:"How are you?",h:"ถ้ามีคนถามว่า How are you? ควรตอบว่าอะไร?",a:["I am fine.","Good night.","Thank you.","I am ten."],c:"I am fine.",why:"I am fine. แปลว่า ฉันสบายดี"},
+  {e:"🙋",q:"What is your name?",h:"คำถามนี้ถามเกี่ยวกับอะไร?",a:["อายุ","ชื่อ","สีที่ชอบ","อาหาร"],c:"ชื่อ",why:"What is your name? แปลว่า คุณชื่ออะไร"},
+  {e:"🌙",q:"When do we say 'Good night'?",h:"เราพูด Good night เมื่อใด?",a:["ตอนเช้า","ตอนกลางวัน","ก่อนนอน","ตอนบ่าย"],c:"ก่อนนอน",why:"Good night ใช้กล่าวราตรีสวัสดิ์หรือก่อนเข้านอน"},
+  {e:"🙏",q:"What do you say when someone helps you?",h:"เมื่อมีคนช่วยเหลือ เราควรพูดว่าอะไร?",a:["Sorry","Thank you","Goodbye","Hello"],c:"Thank you",why:"Thank you แปลว่า ขอบคุณ"},
+  {e:"🏫",q:"Where do students study?",h:"นักเรียนเรียนหนังสือที่ไหน?",a:["Hospital","School","Market","Park"],c:"School",why:"School แปลว่า โรงเรียน"}
+ ]}
+];
+let levelIndex=0, questionIndex=0, totalScore=0, levelScore=0, locked=false;
+const $=id=>document.getElementById(id);
+function show(id){["startScreen","gameScreen","levelScreen","endScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function updateScore(){$("totalScore").textContent=totalScore;}
+function startGame(){levelIndex=0;questionIndex=0;totalScore=0;levelScore=0;updateScore();show("gameScreen");renderQuestion();}
+function renderQuestion(){
+ locked=false; const level=levels[levelIndex], item=level.questions[questionIndex];
+ $("levelName").textContent=level.name; $("questionCount").textContent=`ข้อ ${questionIndex+1} / ${level.questions.length}`;
+ $("progress").style.width=`${(questionIndex/level.questions.length)*100}%`;
+ $("emoji").textContent=item.e; $("question").textContent=item.q; $("hint").textContent=item.h;
+ $("feedback").textContent=""; $("feedback").className="feedback"; $("nextBtn").classList.add("hidden");
+ $("answers").innerHTML="";
+ item.a.forEach(answer=>{
+  const b=document.createElement("button"); b.className="answer"; b.textContent=answer;
+  b.addEventListener("click",()=>chooseAnswer(b,answer,item)); $("answers").appendChild(b);
+ });
+}
+function chooseAnswer(button,answer,item){
+ if(locked)return; locked=true;
+ const correct=answer===item.c;
+ [...$("answers").children].forEach(b=>{b.disabled=true;if(b.textContent===item.c)b.classList.add("correct");});
+ if(correct){totalScore+=10;levelScore+=10;$("feedback").textContent="เก่งมาก! ถูกต้อง 🎉 "+item.why;$("feedback").classList.add("good");}
+ else{button.classList.add("wrong");$("feedback").textContent="ยังไม่ถูกนะ 😊 คำตอบคือ "+item.c+" — "+item.why;$("feedback").classList.add("bad");}
+ updateScore(); $("progress").style.width=`${((questionIndex+1)/levels[levelIndex].questions.length)*100}%`;
+ $("nextBtn").textContent=questionIndex===4?(levelIndex===2?"ดูผลคะแนน 🏆":"สรุปคะแนนด่านนี้ ➜"):"ข้อต่อไป ➜";
+ $("nextBtn").classList.remove("hidden");
+}
+function nextQuestion(){
+ if(questionIndex<4){questionIndex++;renderQuestion();return;}
+ if(levelIndex<2){
+  $("levelMascot").textContent=levelScore===50?"🌟":"🎉";
+  $("levelTitle").textContent=`${levels[levelIndex].name} สำเร็จ!`;
+  $("levelMessage").textContent=levelScore===50?"ตอบถูกครบทุกข้อ ยอดเยี่ยม!":"ทำได้ดีมาก พร้อมไปผจญภัยต่อหรือยัง?";
+  $("levelScore").textContent=levelScore; $("continueBtn").textContent="ไปด่านถัดไป ➜"; show("levelScreen");
+ }else finishGame();
+}
+function continueLevel(){levelIndex++;questionIndex=0;levelScore=0;show("gameScreen");renderQuestion();}
+function finishGame(){
+ $("finalScore").textContent=totalScore;
+ const stars=totalScore>=130?3:totalScore>=90?2:totalScore>=50?1:0;
+ $("stars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+ $("finalMessage").textContent=totalScore>=130?"เก่งสุด ๆ! คุณคือแชมป์ English Adventure!":totalScore>=90?"ยอดเยี่ยม! ฝึกอีกนิดก็เต็มแล้ว":"ขอบคุณที่ร่วมเล่น ลองทบทวนแล้วมาเล่นใหม่กันนะ";
+ show("endScreen");
+}
+$("startBtn").addEventListener("click",startGame);
+$("nextBtn").addEventListener("click",nextQuestion);
+$("continueBtn").addEventListener("click",continueLevel);
+$("restartBtn").addEventListener("click",()=>{show("startScreen");updateScore();});
+</script>
+</body>
+</html>
